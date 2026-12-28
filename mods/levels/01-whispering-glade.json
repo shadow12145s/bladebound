@@ -1,0 +1,71 @@
+{
+  "id": "whispering-glade",
+  "name": "Whispering Glade",
+  "subtitle": "Chapter I · Sunlit Ruins",
+  "biome": "glade",
+  "skyTop": "#1b3b5a",
+  "skyHorizon": "#7fb8c9",
+  "fogColor": "#639cb0",
+  "fogNear": 28,
+  "fogFar": 95,
+  "ambientColor": "#b8e4f5",
+  "sunColor": "#ffe7b3",
+  "groundColor": "#3e4b3c",
+  "topColor": "#4f9b53",
+  "accentColor": "#5ce1e6",
+  "spawn": { "x": 2, "y": 2 },
+  "killY": -14,
+  "platforms": [
+    { "x": -4, "y": -1, "w": 18, "h": 2, "style": "grass" },
+    { "x": 16, "y": 0.5, "w": 6, "h": 1.2, "style": "stone" },
+    { "x": 24, "y": 2, "w": 12, "h": 2, "style": "grass" },
+    { "x": 38, "y": 0, "w": 16, "h": 2, "style": "grass" },
+    { "x": 43, "y": 4, "w": 6, "h": 1, "style": "stone" },
+    { "x": 56, "y": 2, "w": 5, "h": 1, "style": "moving", "dx": 0, "dy": 3.2, "speed": 1.1 },
+    { "x": 63, "y": 4.5, "w": 14, "h": 2, "style": "grass" },
+    { "x": 79, "y": 2.5, "w": 12, "h": 2, "style": "stone" },
+    { "x": 93, "y": 2.5, "w": 16, "h": 2, "style": "grass" },
+    { "x": 111, "y": 4, "w": 12, "h": 2, "style": "stone" }
+  ],
+  "hazards": [
+    { "x": 40, "y": 2, "w": 2.2, "type": "spikes" },
+    { "x": 83, "y": 4.5, "w": 2.4, "type": "spikes" }
+  ],
+  "crates": [
+    { "x": 10, "y": 1, "loot": "shard" },
+    { "x": 31, "y": 4, "loot": "heart" },
+    { "x": 45.5, "y": 5, "loot": "shard" },
+    { "x": 70, "y": 6.5, "loot": "mana" },
+    { "x": 98, "y": 4.5, "loot": "shard" }
+  ],
+  "pickups": [
+    { "x": 19, "y": 2.8, "type": "shard" },
+    { "x": 27, "y": 5.2, "type": "shard" },
+    { "x": 46, "y": 6.5, "type": "shard" },
+    { "x": 58.5, "y": 7.5, "type": "shard" },
+    { "x": 67, "y": 7.6, "type": "mana" },
+    { "x": 85, "y": 6.2, "type": "shard" },
+    { "x": 101, "y": 5.8, "type": "shard" }
+  ],
+  "shrines": [
+    { "x": 74, "y": 6.5 }
+  ],
+  "props": [
+    { "x": 0, "y": 1, "type": "arch" },
+    { "x": 6, "y": 1, "type": "tree" },
+    { "x": 26, "y": 4, "type": "pillar" },
+    { "x": 34, "y": 4, "type": "tree" },
+    { "x": 65, "y": 6.5, "type": "brazier" },
+    { "x": 75, "y": 6.5, "type": "pillar" },
+    { "x": 96, "y": 4.5, "type": "tree" },
+    { "x": 114, "y": 6, "type": "brazier" }
+  ],
+  "enemies": [
+    { "type": "slime", "x": 29, "y": 4, "patrol": 4.5, "hp": 36 },
+    { "type": "slime", "x": 49, "y": 2, "patrol": 4, "hp": 40 },
+    { "type": "bat", "x": 68, "y": 9, "patrol": 6, "hp": 28 },
+    { "type": "slime", "x": 87, "y": 4.5, "patrol": 3.5, "hp": 44 },
+    { "type": "knight", "x": 102, "y": 4.5, "patrol": 5, "hp": 80 }
+  ],
+  "portal": { "x": 118, "y": 6, "targetLevel": 1 }
+}

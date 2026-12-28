@@ -1,0 +1,10 @@
+{
+  "game": "BLADEBOUND",
+  "version": "1.0.0",
+  "levels": [
+    "mods/levels/01-whispering-glade.json",
+    "mods/levels/02-sunken-sanctum.json",
+    "mods/levels/03-citadel-spire.json"
+  ],
+  "defaultMod": "mods/example-mod.json"
+}

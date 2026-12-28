@@ -1,0 +1,32 @@
+{
+  "id": "vanilla-plus",
+  "name": "Bladebound Standard",
+  "author": "Gameverse Studio",
+  "description": "Edit these values directly or import a custom JSON mod in the in-game Mod Studio.",
+  "player": {
+    "maxHp": 100,
+    "maxMp": 60,
+    "moveSpeed": 9.5,
+    "jumpForce": 14.8,
+    "gravity": 34,
+    "maxJumps": 2,
+    "dashSpeed": 22,
+    "dashDuration": 0.16,
+    "dashCooldown": 0.9,
+    "swordDamage": 22,
+    "swordRange": 2.8,
+    "swordCooldown": 0.24,
+    "spellDamage": 32,
+    "spellCost": 18,
+    "spellSpeed": 18,
+    "mpRegen": 4.5
+  },
+  "visuals": {
+    "heroColor": "#28c7b7",
+    "cloakColor": "#d94e4e",
+    "bladeColor": "#7ef9ff",
+    "spellColor": "#5ad7ff",
+    "damageNumbers": true,
+    "screenShake": true
+  }
+}

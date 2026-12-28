@@ -1,0 +1,52 @@
+{
+  "id": "citadel-spire",
+  "name": "Citadel Spire",
+  "subtitle": "Chapter III · Throne of the Warden",
+  "biome": "spire",
+  "skyTop": "#1b0d29",
+  "skyHorizon": "#5f2f63",
+  "fogColor": "#3e214d",
+  "fogNear": 22,
+  "fogFar": 88,
+  "ambientColor": "#cfa6ff",
+  "sunColor": "#ffd180",
+  "groundColor": "#2d243b",
+  "topColor": "#634c7d",
+  "accentColor": "#ffd166",
+  "spawn": { "x": 2, "y": 2 },
+  "killY": -14,
+  "platforms": [
+    { "x": -3, "y": -1, "w": 16, "h": 2, "style": "stone" },
+    { "x": 15, "y": 1, "w": 6, "h": 1, "style": "stone" },
+    { "x": 23, "y": 2.5, "w": 36, "h": 2.5, "style": "stone" },
+    { "x": 28, "y": 7.0, "w": 6, "h": 1, "style": "stone" },
+    { "x": 48, "y": 7.0, "w": 6, "h": 1, "style": "stone" }
+  ],
+  "hazards": [],
+  "crates": [
+    { "x": 8, "y": 1, "loot": "heart" },
+    { "x": 31, "y": 8, "loot": "mana" },
+    { "x": 51, "y": 8, "loot": "heart" }
+  ],
+  "pickups": [
+    { "x": 18, "y": 3.4, "type": "mana" },
+    { "x": 31, "y": 9.8, "type": "shard" },
+    { "x": 41, "y": 8.5, "type": "mana" },
+    { "x": 51, "y": 9.8, "type": "shard" }
+  ],
+  "shrines": [
+    { "x": 5.5, "y": 1 }
+  ],
+  "props": [
+    { "x": 1, "y": 1, "type": "brazier" },
+    { "x": 25, "y": 5, "type": "pillar" },
+    { "x": 26, "y": 5, "type": "brazier" },
+    { "x": 56, "y": 5, "type": "pillar" },
+    { "x": 55, "y": 5, "type": "brazier" },
+    { "x": 41, "y": 5, "type": "arch" }
+  ],
+  "enemies": [
+    { "type": "warden", "x": 44, "y": 5, "patrol": 14, "hp": 320, "boss": true }
+  ],
+  "portal": { "x": 54, "y": 5, "targetLevel": -1, "requiresBossDefeat": true }
+}

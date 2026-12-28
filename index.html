@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1520" />
+  <title>BLADEBOUND — Moddable 2.5D Action-Adventure</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="damage-layer" aria-hidden="true"></div>
+
+  <!-- Active Gameplay HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-left">
+      <div class="bar-row">
+        <span class="bar-label">HP</span>
+        <div class="bar-track"><div id="hp-fill" class="bar-fill hp"></div></div>
+        <span id="hp-text" class="bar-val">100</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">MP</span>
+        <div class="bar-track"><div id="mp-fill" class="bar-fill mp"></div></div>
+        <span id="mp-text" class="bar-val">60</span>
+      </div>
+      <div class="chip-row">
+        <span class="chip">◆ <b id="shard-count">0</b></span>
+        <span class="chip" id="dash-chip">DASH READY</span>
+        <span class="chip mod-chip" id="mod-chip">Standard</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div id="level-label" class="level-label">Whispering Glade</div>
+      <div id="boss-hud" class="boss-hud hidden">
+        <div id="boss-name" class="boss-name">THE GILDED WARDEN</div>
+        <div class="boss-track"><div id="boss-fill" class="boss-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button id="btn-mods-hud" class="icon-btn" title="Open Mod Studio">MODS</button>
+      <button id="btn-mute" class="icon-btn" title="Mute / Unmute (M)">♪</button>
+      <button id="btn-fullscreen" class="icon-btn" title="Fullscreen (F)">⛶</button>
+      <button id="btn-pause" class="icon-btn" title="Pause (Esc)">❚❚</button>
+    </div>
+  </div>
+
+  <!-- Touch Controls (shown on touch devices or toggled) -->
+  <div id="touch-controls" class="touch-controls hidden">
+    <div class="touch-left">
+      <button id="t-left" class="t-btn t-move" aria-label="Move Left">◀</button>
+      <button id="t-right" class="t-btn t-move" aria-label="Move Right">▶</button>
+    </div>
+    <div class="touch-right">
+      <button id="t-dash" class="t-btn t-dash" aria-label="Dash">DASH</button>
+      <button id="t-spell" class="t-btn t-spell" aria-label="Cast Spell">BOLT</button>
+      <button id="t-attack" class="t-btn t-attack" aria-label="Sword Slash">SLASH</button>
+      <button id="t-jump" class="t-btn t-jump" aria-label="Jump">JUMP</button>
+    </div>
+  </div>
+
+  <!-- Title Overlay -->
+  <div id="title-overlay" class="overlay">
+    <div class="card title-card">
+      <div class="eyebrow">MODDABLE 2.5D ACTION-ADVENTURE</div>
+      <h1>BLADE<span>BOUND</span></h1>
+      <p class="subtitle">Explore sunlit ruins, torchlit sanctums, and the Citadel Spire. Every stat, color, and level is editable live through the built-in Mod Studio.</p>
+      <div class="btn-row">
+        <button id="btn-play" class="btn-primary">PLAY QUEST</button>
+        <button id="btn-mods-title" class="btn-secondary">MOD STUDIO</button>
+      </div>
+      <div class="level-select" id="level-select"></div>
+      <div class="controls-hint">
+        <kbd>A</kbd>/<kbd>D</kbd> Move · <kbd>W</kbd>/<kbd>Space</kbd> Double Jump · <kbd>J</kbd>/<kbd>Z</kbd> Slash · <kbd>K</kbd>/<kbd>X</kbd> Arcane Bolt · <kbd>L</kbd>/<kbd>Shift</kbd> Dash
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="card small-card">
+      <div class="eyebrow">PAUSED</div>
+      <h2>Take a Breath</h2>
+      <div class="btn-col">
+        <button id="btn-resume" class="btn-primary">RESUME</button>
+        <button id="btn-mods-pause" class="btn-secondary">MOD STUDIO</button>
+        <button id="btn-restart" class="btn-secondary">RESTART LEVEL</button>
+        <button id="btn-fs-pause" class="btn-secondary">TOGGLE FULLSCREEN</button>
+        <button id="btn-home" class="btn-ghost">TITLE SCREEN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over / Victory Overlay -->
+  <div id="end-overlay" class="overlay hidden">
+    <div class="card small-card">
+      <div class="eyebrow" id="end-eyebrow">FALLEN</div>
+      <h2 id="end-title">Try Again</h2>
+      <p id="end-desc" class="subtitle"></p>
+      <div class="btn-col">
+        <button id="btn-end-primary" class="btn-primary">RETRY LEVEL</button>
+        <button id="btn-end-home" class="btn-ghost">TITLE SCREEN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mod Studio Drawer -->
+  <div id="mod-modal" class="overlay hidden">
+    <div class="card mod-card">
+      <div class="mod-head">
+        <div>
+          <div class="eyebrow">LIVE MOD LOADER</div>
+          <h2>Mod Studio</h2>
+        </div>
+        <button id="btn-mod-close" class="icon-btn">✕</button>
+      </div>
+
+      <div class="mod-tabs">
+        <button class="tab-btn active" data-tab="stats">Stats &amp; Style</button>
+        <button class="tab-btn" data-tab="json">Mod JSON</button>
+        <button class="tab-btn" data-tab="level">Custom Level JSON</button>
+      </div>
+
+      <div id="tab-stats" class="tab-pane active">
+        <div class="mod-grid">
+          <label>Mod Name <input id="m-name" type="text" /></label>
+          <label>Max HP <input id="m-hp" type="number" min="20" max="999" /></label>
+          <label>Max MP <input id="m-mp" type="number" min="10" max="500" /></label>
+          <label>Move Speed <input id="m-speed" type="number" step="0.5" min="4" max="24" /></label>
+          <label>Jump Force <input id="m-jump" type="number" step="0.5" min="8" max="28" /></label>
+          <label>Gravity <input id="m-gravity" type="number" step="1" min="12" max="65" /></label>
+          <label>Max Jumps <input id="m-jumps" type="number" min="1" max="6" /></label>
+          <label>Sword Damage <input id="m-sword" type="number" min="5" max="250" /></label>
+          <label>Spell Damage <input id="m-spell" type="number" min="5" max="300" /></label>
+          <label>Spell Cost <input id="m-cost" type="number" min="0" max="120" /></label>
+          <label>Hero Color <input id="m-hero-col" type="color" /></label>
+          <label>Cloak Color <input id="m-cloak-col" type="color" /></label>
+          <label>Blade Color <input id="m-blade-col" type="color" /></label>
+          <label>Spell Color <input id="m-spell-col" type="color" /></label>
+        </div>
+        <div class="btn-row">
+          <button id="btn-mod-apply" class="btn-primary">APPLY &amp; SAVE</button>
+          <button id="btn-mod-reset" class="btn-ghost">RESET DEFAULT</button>
+        </div>
+      </div>
+
+      <div id="tab-json" class="tab-pane">
+        <textarea id="mod-json-area" spellcheck="false"></textarea>
+        <div class="btn-row">
+          <button id="btn-json-apply" class="btn-primary">IMPORT MOD JSON</button>
+          <button id="btn-json-copy" class="btn-secondary">COPY JSON</button>
+        </div>
+      </div>
+
+      <div id="tab-level" class="tab-pane">
+        <p class="subtitle small">Edit or paste a level JSON matching <code>mods/levels/*.json</code>. Saving adds it to the Level Selector and loads it immediately.</p>
+        <textarea id="level-json-area" spellcheck="false"></textarea>
+        <div class="btn-row">
+          <button id="btn-level-save" class="btn-primary">LOAD CUSTOM LEVEL</button>
+          <button id="btn-level-clear" class="btn-ghost">CLEAR CUSTOM</button>
+        </div>
+      </div>
+
+      <div id="mod-status" class="mod-status"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
