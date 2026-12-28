@@ -67,5 +67,10 @@
     { "type": "slime", "x": 87, "y": 4.5, "patrol": 3.5, "hp": 44 },
     { "type": "knight", "x": 102, "y": 4.5, "patrol": 5, "hp": 80 }
   ],
+  "missions": [
+    { "id": "glade-slimes", "title": "Defeat 2 Foes", "type": "kills", "target": 2, "reward": 25 },
+    { "id": "glade-shards", "title": "Collect 3 Soul Shards", "type": "shards", "target": 3, "reward": 25 },
+    { "id": "glade-shrine", "title": "Activate Rune Shrine", "type": "shrines", "target": 1, "reward": 30 }
+  ],
   "portal": { "x": 118, "y": 6, "targetLevel": 1 }
 }

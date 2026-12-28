@@ -73,5 +73,9 @@
     { "type": "slime", "x": 108, "y": 5, "patrol": 4.5, "hp": 52 },
     { "type": "knight", "x": 120, "y": 5, "patrol": 4, "hp": 96 }
   ],
+  "missions": [
+    { "id": "sanctum-foes", "title": "Vanquish 3 Guardians", "type": "kills", "target": 3, "reward": 40 },
+    { "id": "sanctum-shrine", "title": "Restore Both Shrines", "type": "shrines", "target": 2, "reward": 50 }
+  ],
   "portal": { "x": 126, "y": 5, "targetLevel": 2 }
 }

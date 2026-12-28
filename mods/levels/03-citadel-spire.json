@@ -48,5 +48,9 @@
   "enemies": [
     { "type": "warden", "x": 44, "y": 5, "patrol": 14, "hp": 320, "boss": true }
   ],
+  "missions": [
+    { "id": "spire-shrine", "title": "Prepare at the Shrine", "type": "shrines", "target": 1, "reward": 20 },
+    { "id": "spire-boss", "title": "Defeat The Gilded Warden", "type": "boss", "target": 1, "reward": 150 }
+  ],
   "portal": { "x": 54, "y": 5, "targetLevel": -1, "requiresBossDefeat": true }
 }

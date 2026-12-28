@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "releaseDate": "2026-12-28",
+  "title": "True 3D Overhaul + Co-op + Missions + OTA Patcher",
+  "notes": [
+    "Full 3D exploration lanes (WASD X/Z + jump + dash) with procedural PBR textures",
+    "Redesigned aesthetic hero armor, flowing two-segment cape, runeblade & gleaming Gilded Warden boss",
+    "Chapter mission tracker & live objective completion popups",
+    "Co-op multiplayer room sync (optional WebSocket server in server/index.js)",
+    "Automatic in-game OTA patch updater (no APK reinstall needed for patches)"
+  ],
+  "apkUrl": "https://github.com/shadow12145s/bladebound/releases/download/v2.0.0/bladebound-v2.0.0.apk",
+  "patchFiles": [
+    "index.html",
+    "css/style.css",
+    "js/main.js",
+    "js/engine.js",
+    "js/entities.js",
+    "js/world.js",
+    "js/textures.js",
+    "js/physics.js",
+    "js/network.js",
+    "js/updater.js",
+    "js/mod-loader.js",
+    "js/audio.js",
+    "mods/mod-manifest.json",
+    "mods/example-mod.json",
+    "mods/levels/01-whispering-glade.json",
+    "mods/levels/02-sunken-sanctum.json",
+    "mods/levels/03-citadel-spire.json"
+  ]
+}

@@ -12,6 +12,7 @@ import {
   aabbOverlap,
 } from '../js/physics.js';
 import { normalizeMod, validateLevel } from '../js/mod-loader.js';
+import { compareSemver } from '../js/updater.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -106,5 +107,25 @@ test('levels: all bundled JSON levels pass schema validation', () => {
     const res = validateLevel(level);
     assert.equal(res.ok, true, `${rel}: ${res.error || ''}`);
     assert.ok(level.portal, `${rel} must define a portal`);
+    assert.ok(Array.isArray(level.missions) && level.missions.length >= 1, `${rel} must define missions`);
   }
+});
+
+test('3D physics: player moves along Z depth lane and clamps cleanly', () => {
+  const player = makePlayer(2, 1);
+  player.z = 0; player.vz = 0; player.grounded = true;
+  const platforms = [{ x: -4, y: 0, w: 20, h: 1, d: 9, style: 'grass' }];
+  for (let i = 0; i < 30; i++) {
+    stepPlayerPhysics(player, { down: true }, 1 / 60, platforms, DEFAULT_PLAYER_MOD);
+  }
+  assert.ok(player.z > 1.5, `expected positive Z movement, got ${player.z}`);
+  assert.ok(player.z <= 4.1, 'Z lane should stay clamped inside arena');
+});
+
+test('OTA updater: compareSemver accurately detects patch/minor/major updates', () => {
+  assert.equal(compareSemver('2.0.1', '2.0.0'), 1);
+  assert.equal(compareSemver('2.1.0', '2.0.9'), 1);
+  assert.equal(compareSemver('3.0.0', '2.9.9'), 1);
+  assert.equal(compareSemver('2.0.0', '2.0.0'), 0);
+  assert.equal(compareSemver('1.9.9', '2.0.0'), -1);
 });

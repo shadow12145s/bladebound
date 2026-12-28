@@ -1,30 +1,24 @@
 /**
- * BLADEBOUND — Pure 2.5D Physics & Combat Math (zero DOM/Three.js deps)
- *
- * Coordinate system:
- *  - +X right, +Y up
- *  - Platforms are axis-aligned boxes defined by bottom-left { x, y, w, h }
- *    so the top walkable surface is `p.y + p.h`.
- *  - Entities use { x, y, w, h } centered horizontally on `x` and bottom at `y`.
+ * BLADEBOUND v2.0 — Pure 3D Physics & Combat Math (zero DOM/Three.js deps)
  */
 
 export const DEFAULT_PLAYER_MOD = {
   maxHp: 100,
   maxMp: 60,
-  moveSpeed: 9.5,
+  moveSpeed: 9.8,
   jumpForce: 14.8,
   gravity: 34,
   maxJumps: 2,
-  dashSpeed: 22,
+  dashSpeed: 23,
   dashDuration: 0.16,
-  dashCooldown: 0.9,
-  swordDamage: 22,
-  swordRange: 2.8,
-  swordCooldown: 0.24,
-  spellDamage: 32,
+  dashCooldown: 0.85,
+  swordDamage: 24,
+  swordRange: 3.1,
+  swordCooldown: 0.23,
+  spellDamage: 34,
   spellCost: 18,
-  spellSpeed: 18,
-  mpRegen: 4.5,
+  spellSpeed: 19,
+  mpRegen: 5.0,
 };
 
 export function clamp(v, min, max) {
@@ -32,68 +26,102 @@ export function clamp(v, min, max) {
 }
 
 export function aabbOverlap(a, b) {
+  const azMin = a.zMin != null ? a.zMin : -99;
+  const azMax = a.zMax != null ? a.zMax : 99;
+  const bzMin = b.zMin != null ? b.zMin : -99;
+  const bzMax = b.zMax != null ? b.zMax : 99;
   return (
     a.x < b.x + b.w &&
     a.x + a.w > b.x &&
     a.y < b.y + b.h &&
-    a.y + a.h > b.y
+    a.y + a.h > b.y &&
+    azMin < bzMax &&
+    azMax > bzMin
   );
 }
 
+export function platformBox(p) {
+  const pz = p.z || 0;
+  const pd = p.d != null ? p.d : 9.0;
+  return {
+    x: p.x,
+    y: p.y,
+    w: p.w,
+    h: p.h,
+    zMin: pz - pd * 0.5,
+    zMax: pz + pd * 0.5,
+  };
+}
+
 export function entityBox(entity) {
+  const ez = entity.z || 0;
+  const halfD = (entity.d != null ? entity.d : entity.w) * 0.5;
   return {
     x: entity.x - entity.w * 0.5,
     y: entity.y,
     w: entity.w,
     h: entity.h,
+    zMin: ez - halfD,
+    zMax: ez + halfD,
   };
 }
 
-/** Update moving platforms in place and return displacement deltas. */
 export function updateMovingPlatforms(platforms, time) {
   for (const p of platforms) {
     if (p.style !== 'moving') {
-      p.vx = 0;
-      p.vy = 0;
-      p._dx = 0;
-      p._dy = 0;
+      p._dx = 0; p._dy = 0; p._dz = 0;
       continue;
     }
     const prevX = p.x;
     const prevY = p.y;
+    const prevZ = p.z || 0;
     const s = Math.sin(time * (p.speed || 1.1) + (p.phase || 0)) * 0.5 + 0.5;
     p.x = p.baseX + (p.dx || 0) * s;
     p.y = p.baseY + (p.dy || 0) * s;
+    p.z = (p.baseZ || 0) + (p.dz || 0) * s;
     p._dx = p.x - prevX;
     p._dy = p.y - prevY;
+    p._dz = p.z - prevZ;
   }
 }
 
-/** Compute sword attack hitbox in front of the player. */
 export function getSwordHitbox(player, stats) {
-  const range = stats.swordRange || 2.8;
-  const facing = player.facing >= 0 ? 1 : -1;
+  const range = stats.swordRange || 3.1;
+  const angle = player.facingAngle != null
+    ? player.facingAngle
+    : (player.facing >= 0 ? 0 : Math.PI);
+  const fx = Math.cos(angle);
+  const fz = Math.sin(angle);
+  const cx = player.x + fx * (range * 0.5);
+  const cz = (player.z || 0) + fz * (range * 0.5);
+  const halfX = Math.max(1.1, Math.abs(fx) * range * 0.55 + 0.85);
+  const halfZ = Math.max(1.4, Math.abs(fz) * range * 0.55 + 1.1);
   return {
-    x: facing > 0 ? player.x - 0.25 : player.x - range + 0.25,
-    y: player.y + 0.15,
-    w: range,
-    h: Math.max(1.5, player.h * 0.95),
+    x: cx - halfX,
+    y: player.y + 0.1,
+    w: halfX * 2,
+    h: Math.max(1.8, player.h * 1.05),
+    zMin: cz - halfZ,
+    zMax: cz + halfZ,
   };
 }
 
-/** Step player physics, coyote time, jump buffering, dash, and platform resolution. */
+function moveToward(cur, target, maxDelta) {
+  if (cur < target) return Math.min(target, cur + maxDelta);
+  if (cur > target) return Math.max(target, cur - maxDelta);
+  return cur;
+}
+
 export function stepPlayerPhysics(player, input, dt, platforms, stats) {
-  const events = {
-    jumped: false,
-    doubleJumped: false,
-    landed: false,
-    dashed: false,
-  };
+  const events = { jumped: false, doubleJumped: false, landed: false, dashed: false };
+
+  if (player.z == null) player.z = 0;
+  if (player.vz == null) player.vz = 0;
+  if (player.facingAngle == null) player.facingAngle = player.facing >= 0 ? 0 : Math.PI;
 
   const prevGrounded = player.grounded;
   const prevY = player.y;
 
-  // Timers
   player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
   player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - dt);
   player.dashTimer = Math.max(0, player.dashTimer - dt);
@@ -105,46 +133,50 @@ export function stepPlayerPhysics(player, input, dt, platforms, stats) {
   player.comboTimer = Math.max(0, player.comboTimer - dt);
 
   if (player.comboTimer <= 0) player.comboStep = 0;
+  if (input.jumpPressed) player.jumpBufferTimer = 0.13;
 
-  if (input.jumpPressed) {
-    player.jumpBufferTimer = 0.13;
-  }
-
-  // Carry player with the moving platform they stood on last tick
   if (player.ridingPlatform) {
     player.x += player.ridingPlatform._dx || 0;
     player.y += player.ridingPlatform._dy || 0;
+    player.z += player.ridingPlatform._dz || 0;
   }
 
-  const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-  if (moveDir !== 0 && player.dashTimer <= 0 && player.hurtTimer <= 0) {
-    player.facing = moveDir;
+  let moveX = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  let moveZ = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+  const mag = Math.hypot(moveX, moveZ);
+  if (mag > 1) { moveX /= mag; moveZ /= mag; }
+
+  if (mag > 0.05 && player.dashTimer <= 0 && player.hurtTimer <= 0) {
+    player.facingAngle = Math.atan2(moveZ, moveX);
+    if (Math.abs(moveX) > 0.05) player.facing = moveX >= 0 ? 1 : -1;
   }
 
-  // Dash initiation
   if (input.dashPressed && player.dashCooldownTimer <= 0 && player.dashTimer <= 0) {
     player.dashTimer = stats.dashDuration;
     player.dashCooldownTimer = stats.dashCooldown;
     player.invulnTimer = Math.max(player.invulnTimer, stats.dashDuration + 0.06);
-    player.vx = (player.facing >= 0 ? 1 : -1) * stats.dashSpeed;
+    player.vx = Math.cos(player.facingAngle) * stats.dashSpeed;
+    player.vz = Math.sin(player.facingAngle) * stats.dashSpeed;
     player.vy = 0;
     events.dashed = true;
   }
 
-  // Horizontal velocity
   if (player.dashTimer > 0) {
-    player.vx = (player.facing >= 0 ? 1 : -1) * stats.dashSpeed;
+    player.vx = Math.cos(player.facingAngle) * stats.dashSpeed;
+    player.vz = Math.sin(player.facingAngle) * stats.dashSpeed;
     player.vy = 0;
   } else if (player.hurtTimer > 0) {
-    player.vx *= Math.pow(0.08, dt);
+    const damp = Math.pow(0.08, dt);
+    player.vx *= damp;
+    player.vz *= damp;
   } else {
-    const targetVx = moveDir * stats.moveSpeed;
-    const accel = player.grounded ? 55 : 32;
-    if (player.vx < targetVx) player.vx = Math.min(targetVx, player.vx + accel * dt);
-    else if (player.vx > targetVx) player.vx = Math.max(targetVx, player.vx - accel * dt);
+    const targetVx = moveX * stats.moveSpeed;
+    const targetVz = moveZ * stats.moveSpeed * 0.88;
+    const accel = player.grounded ? 56 : 34;
+    player.vx = moveToward(player.vx, targetVx, accel * dt);
+    player.vz = moveToward(player.vz, targetVz, accel * dt);
   }
 
-  // Jump (coyote + buffered + double jump)
   if (player.jumpBufferTimer > 0) {
     if (player.coyoteTimer > 0) {
       player.vy = stats.jumpForce;
@@ -164,42 +196,42 @@ export function stepPlayerPhysics(player, input, dt, platforms, stats) {
     }
   }
 
-  // Variable jump height cut when player releases jump early
   if (input.jumpReleased && player.vy > 5.5 && player.dashTimer <= 0) {
     player.vy *= 0.56;
   }
 
-  // Gravity
   if (player.dashTimer <= 0) {
     player.vy = Math.max(-28, player.vy - stats.gravity * dt);
   }
 
-  // Move X & resolve walls
   player.x += player.vx * dt;
   const boxX = entityBox(player);
   for (const p of platforms) {
     if (p.oneWay) continue;
-    if (aabbOverlap(boxX, p)) {
-      if (player.vx > 0 && boxX.x + boxX.w - player.vx * dt <= p.x + 0.2) {
-        player.x = p.x - player.w * 0.5;
+    const pb = platformBox(p);
+    if (aabbOverlap(boxX, pb)) {
+      if (player.vx > 0 && boxX.x + boxX.w - player.vx * dt <= pb.x + 0.22) {
+        player.x = pb.x - player.w * 0.5;
         player.vx = 0;
-      } else if (player.vx < 0 && boxX.x - player.vx * dt >= p.x + p.w - 0.2) {
-        player.x = p.x + p.w + player.w * 0.5;
+      } else if (player.vx < 0 && boxX.x - player.vx * dt >= pb.x + pb.w - 0.22) {
+        player.x = pb.x + pb.w + player.w * 0.5;
         player.vx = 0;
       }
       boxX.x = player.x - player.w * 0.5;
     }
   }
 
-  // Move Y & resolve floors/ceilings
+  player.z = clamp(player.z + player.vz * dt, -4.1, 4.1);
+
   player.y += player.vy * dt;
   player.grounded = false;
   player.ridingPlatform = null;
   const boxY = entityBox(player);
   for (const p of platforms) {
-    if (!aabbOverlap(boxY, p)) continue;
-    const platTop = p.y + p.h;
-    const wasAbove = prevY >= platTop - 0.28 - Math.max(0, p._dy || 0);
+    const pb = platformBox(p);
+    if (!aabbOverlap(boxY, pb)) continue;
+    const platTop = pb.y + pb.h;
+    const wasAbove = prevY >= platTop - 0.3 - Math.max(0, p._dy || 0);
     if (player.vy <= 0 && wasAbove) {
       player.y = platTop;
       player.vy = 0;
@@ -208,24 +240,21 @@ export function stepPlayerPhysics(player, input, dt, platforms, stats) {
       player.jumpsUsed = 0;
       player.ridingPlatform = p.style === 'moving' ? p : null;
       boxY.y = player.y;
-    } else if (!p.oneWay && player.vy > 0 && prevY + player.h <= p.y + 0.25) {
-      player.y = p.y - player.h;
+    } else if (!p.oneWay && player.vy > 0 && prevY + player.h <= pb.y + 0.25) {
+      player.y = pb.y - player.h;
       player.vy = 0;
       boxY.y = player.y;
     }
   }
 
   if (player.grounded && !prevGrounded) events.landed = true;
-
-  // Mana regen
-  player.mp = Math.min(stats.maxMp, player.mp + (stats.mpRegen || 4.5) * dt);
+  player.mp = Math.min(stats.maxMp, player.mp + (stats.mpRegen || 5.0) * dt);
 
   return events;
 }
 
-/** Compute damage multiplier for 3-hit sword combo. */
 export function comboDamage(stats, comboStep) {
-  const mults = [1, 1.18, 1.48];
+  const mults = [1, 1.2, 1.52];
   const m = mults[clamp(comboStep, 0, mults.length - 1)];
   return Math.round(stats.swordDamage * m);
 }

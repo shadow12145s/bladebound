@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1520" />
-  <title>BLADEBOUND — Moddable 2.5D Action-Adventure</title>
+  <meta name="theme-color" content="#080d14" />
+  <title>BLADEBOUND 2.0 — 3D Action-Adventure RPG</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
   <div id="damage-layer" aria-hidden="true"></div>
+  <div id="mission-toast" class="mission-toast hidden" role="status"></div>
 
   <!-- Active Gameplay HUD -->
   <div id="hud" class="hud hidden">
@@ -28,7 +29,9 @@
         <span class="chip">◆ <b id="shard-count">0</b></span>
         <span class="chip" id="dash-chip">DASH READY</span>
         <span class="chip mod-chip" id="mod-chip">Standard</span>
+        <span class="chip net-chip" id="net-chip">SOLO</span>
       </div>
+      <div id="mission-box" class="mission-box hidden"></div>
     </div>
 
     <div class="hud-center">
@@ -40,6 +43,7 @@
     </div>
 
     <div class="hud-right">
+      <button id="btn-coop-hud" class="icon-btn" title="Multiplayer Co-op">CO-OP</button>
       <button id="btn-mods-hud" class="icon-btn" title="Open Mod Studio">MODS</button>
       <button id="btn-mute" class="icon-btn" title="Mute / Unmute (M)">♪</button>
       <button id="btn-fullscreen" class="icon-btn" title="Fullscreen (F)">⛶</button>
@@ -47,11 +51,15 @@
     </div>
   </div>
 
-  <!-- Touch Controls (shown on touch devices or toggled) -->
+  <!-- Mobile 3D Touch Controls -->
   <div id="touch-controls" class="touch-controls hidden">
-    <div class="touch-left">
-      <button id="t-left" class="t-btn t-move" aria-label="Move Left">◀</button>
-      <button id="t-right" class="t-btn t-move" aria-label="Move Right">▶</button>
+    <div class="touch-dpad">
+      <button id="t-up" class="t-btn t-sm t-up" aria-label="Move Back">▲</button>
+      <div class="t-mid-row">
+        <button id="t-left" class="t-btn t-move" aria-label="Move Left">◀</button>
+        <button id="t-right" class="t-btn t-move" aria-label="Move Right">▶</button>
+      </div>
+      <button id="t-down" class="t-btn t-sm t-down" aria-label="Move Forward">▼</button>
     </div>
     <div class="touch-right">
       <button id="t-dash" class="t-btn t-dash" aria-label="Dash">DASH</button>
@@ -64,16 +72,21 @@
   <!-- Title Overlay -->
   <div id="title-overlay" class="overlay">
     <div class="card title-card">
-      <div class="eyebrow">MODDABLE 2.5D ACTION-ADVENTURE</div>
+      <div class="eyebrow">BLADEBOUND v2.0 · 3D + CO-OP + OTA PATCHER</div>
       <h1>BLADE<span>BOUND</span></h1>
-      <p class="subtitle">Explore sunlit ruins, torchlit sanctums, and the Citadel Spire. Every stat, color, and level is editable live through the built-in Mod Studio.</p>
+      <p class="subtitle">True 3D action-adventure RPG with PBR textures, chapter missions, co-op rooms, live Mod Studio, and instant in-game OTA updates.</p>
       <div class="btn-row">
         <button id="btn-play" class="btn-primary">PLAY QUEST</button>
+        <button id="btn-coop-title" class="btn-secondary">CO-OP ROOM</button>
         <button id="btn-mods-title" class="btn-secondary">MOD STUDIO</button>
       </div>
       <div class="level-select" id="level-select"></div>
+      <div class="ver-row">
+        <span id="version-badge">v2.0.0</span>
+        <button id="btn-check-update" class="link-btn">Check Updates</button>
+      </div>
       <div class="controls-hint">
-        <kbd>A</kbd>/<kbd>D</kbd> Move · <kbd>W</kbd>/<kbd>Space</kbd> Double Jump · <kbd>J</kbd>/<kbd>Z</kbd> Slash · <kbd>K</kbd>/<kbd>X</kbd> Arcane Bolt · <kbd>L</kbd>/<kbd>Shift</kbd> Dash
+        <kbd>WASD</kbd> Move 3D · <kbd>Space</kbd> Double Jump · <kbd>J</kbd>/<kbd>Z</kbd> Slash · <kbd>K</kbd>/<kbd>X</kbd> Bolt · <kbd>L</kbd>/<kbd>Shift</kbd> Dash
       </div>
     </div>
   </div>
@@ -85,6 +98,7 @@
       <h2>Take a Breath</h2>
       <div class="btn-col">
         <button id="btn-resume" class="btn-primary">RESUME</button>
+        <button id="btn-coop-pause" class="btn-secondary">CO-OP MULTIPLAYER</button>
         <button id="btn-mods-pause" class="btn-secondary">MOD STUDIO</button>
         <button id="btn-restart" class="btn-secondary">RESTART LEVEL</button>
         <button id="btn-fs-pause" class="btn-secondary">TOGGLE FULLSCREEN</button>
@@ -102,6 +116,47 @@
       <div class="btn-col">
         <button id="btn-end-primary" class="btn-primary">RETRY LEVEL</button>
         <button id="btn-end-home" class="btn-ghost">TITLE SCREEN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Co-op Multiplayer Modal -->
+  <div id="coop-modal" class="overlay hidden">
+    <div class="card small-card" style="text-align:left">
+      <div class="mod-head">
+        <div>
+          <div class="eyebrow">ONLINE MULTIPLAYER</div>
+          <h2>Co-op Room</h2>
+        </div>
+        <button id="btn-coop-close" class="icon-btn">✕</button>
+      </div>
+      <div class="mod-grid" style="grid-template-columns:1fr">
+        <label>Player Name <input id="coop-name" type="text" maxlength="14" value="Warden" /></label>
+        <label>Room Code <input id="coop-room" type="text" maxlength="8" value="SPIRE1" /></label>
+        <label>Server WebSocket URL <input id="coop-url" type="text" placeholder="wss://your-server.up.railway.app" /></label>
+      </div>
+      <p class="subtitle small" id="coop-status" style="margin-top:10px">Offline (Solo Mode)</p>
+      <div class="btn-row">
+        <button id="btn-coop-connect" class="btn-primary">JOIN ROOM</button>
+        <button id="btn-coop-disconnect" class="btn-ghost">DISCONNECT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Automatic In-Game OTA Patch Update Modal -->
+  <div id="update-modal" class="overlay hidden">
+    <div class="card small-card">
+      <div class="eyebrow">ONLINE PATCH AVAILABLE</div>
+      <h2 id="update-title">Update Ready</h2>
+      <p class="subtitle small" id="update-sub">Patch updates apply instantly inside the game—no APK reinstall needed.</p>
+      <ul id="update-notes" class="update-notes"></ul>
+      <div id="update-progress-wrap" class="bar-track hidden" style="width:100%;margin:12px 0">
+        <div id="update-progress-fill" class="bar-fill mp" style="width:0%"></div>
+      </div>
+      <div id="update-progress-text" class="subtitle small"></div>
+      <div class="btn-row">
+        <button id="btn-update-now" class="btn-primary">UPDATE NOW</button>
+        <button id="btn-update-later" class="btn-ghost">LATER</button>
       </div>
     </div>
   </div>
