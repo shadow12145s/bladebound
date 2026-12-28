@@ -57,14 +57,21 @@ function makeProp(prop, level) {
   }
 
   if (prop.type === 'arch') {
-    const stone = new THREE.MeshStandardMaterial({ color: 0x4b5366, roughness: 0.8 });
-    const l = new THREE.Mesh(new THREE.BoxGeometry(0.6, 4.4, 0.8), stone);
+    const stone = new THREE.MeshStandardMaterial({ color: level.biome === 'spire' ? 0x5c4c76 : 0x566075, roughness: 0.72 });
+    const rune = new THREE.MeshBasicMaterial({ color: level.accentColor || '#5ce1e6' });
+    const l = new THREE.Mesh(new THREE.BoxGeometry(0.62, 4.4, 0.82), stone);
     l.position.set(-1.8, 2.2, -0.5);
     const r = l.clone();
     r.position.x = 1.8;
-    const top = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.65, 1.0), stone);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.7, 1.04), stone);
     top.position.set(0, 4.5, -0.5);
-    g.add(l, r, top);
+    const stripL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.4, 0.86), rune);
+    stripL.position.set(-1.8, 2.0, -0.5);
+    const stripR = stripL.clone();
+    stripR.position.x = 1.8;
+    const keystone = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), rune);
+    keystone.position.set(0, 4.5, 0.1);
+    g.add(l, r, top, stripL, stripR, keystone);
     return g;
   }
 
@@ -81,14 +88,17 @@ function makeProp(prop, level) {
 export function buildLevelWorld(scene, level) {
   const group = new THREE.Group();
   const skyTex = makeSkyTexture(level.skyTop, level.skyHorizon);
+  skyTex.mapping = THREE.EquirectangularReflectionMapping;
   scene.background = skyTex;
+  // Give metallic armor, gold, spikes and blades real sky-colored reflections
+  scene.environment = skyTex;
   scene.fog = new THREE.Fog(level.fogColor || '#5386a0', level.fogNear || 26, level.fogFar || 92);
 
   // Lights
-  const hemi = new THREE.HemisphereLight(level.ambientColor || '#b8e4f5', level.groundColor || '#263038', 0.95);
+  const hemi = new THREE.HemisphereLight(level.ambientColor || '#b8e4f5', level.groundColor || '#263038', 1.15);
   group.add(hemi);
 
-  const sun = new THREE.DirectionalLight(level.sunColor || '#ffe7b3', 1.45);
+  const sun = new THREE.DirectionalLight(level.sunColor || '#ffe7b3', 1.65);
   sun.position.set(22, 34, 24);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -99,6 +109,10 @@ export function buildLevelWorld(scene, level) {
   sun.shadow.camera.top = 35;
   sun.shadow.camera.bottom = -25;
   group.add(sun);
+
+  const rim = new THREE.DirectionalLight(level.accentColor || '#7ef9ff', 0.55);
+  rim.position.set(-18, 14, -12);
+  group.add(rim);
 
   // Parallax mountain silhouettes in background
   const mountainMat = new THREE.MeshBasicMaterial({

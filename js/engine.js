@@ -622,7 +622,7 @@ export class BladeboundEngine {
     if (p.attackTimer > 0) {
       const t = 1 - p.attackTimer / 0.2;
       u.swordPivot.rotation.z = -1.9 + t * 2.2;
-      u.slashMat.opacity = Math.max(0, (1 - t) * 0.92);
+      u.slashMat.opacity = Math.max(0, (1 - t) * 0.58);
       u.slashArc.rotation.z = p.comboStep === 1 ? 0.35 : -0.15;
     } else {
       u.swordPivot.rotation.z += (-0.35 - u.swordPivot.rotation.z) * Math.min(1, dt * 16);

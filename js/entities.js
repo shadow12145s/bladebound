@@ -87,13 +87,13 @@ export function buildHeroMesh(visuals = {}) {
   bodyGroup.add(swordPivot);
 
   // Dynamic glowing slash arc
-  const slashGeo = new THREE.RingGeometry(1.15, 2.55, 20, 1, -Math.PI * 0.42, Math.PI * 0.84);
+  const slashGeo = new THREE.RingGeometry(1.35, 2.2, 24, 1, -Math.PI * 0.36, Math.PI * 0.72);
   const slashMat = new THREE.MeshBasicMaterial({
     color: bladeColor, transparent: true, opacity: 0, side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending, depthWrite: false,
   });
   const slashArc = new THREE.Mesh(slashGeo, slashMat);
-  slashArc.position.set(0.35, 0.98, 0.2);
+  slashArc.position.set(0.35, 0.98, 0.25);
   root.add(slashArc);
 
   root.userData = {
@@ -176,34 +176,47 @@ export function buildEnemyMesh(type) {
   }
 
   // Boss: The Gilded Warden
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a742, roughness: 0.25, metalness: 0.85 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x261d36, roughness: 0.55, metalness: 0.4 });
+  const goldMat = new THREE.MeshStandardMaterial({
+    color: 0xffd166, emissive: 0x3b2304, emissiveIntensity: 0.35, roughness: 0.22, metalness: 0.82,
+  });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x35284c, roughness: 0.48, metalness: 0.42 });
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff4b6e });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.2, 1.5), darkMat);
-  body.position.y = 1.9;
+  const legGeo = new THREE.BoxGeometry(0.56, 1.05, 0.56);
+  const legL = new THREE.Mesh(legGeo, darkMat);
+  legL.position.set(0, 0.525, 0.38);
+  legL.castShadow = true;
+  const legR = legL.clone();
+  legR.position.z = -0.38;
+  const bootGeo = new THREE.BoxGeometry(0.68, 0.28, 0.64);
+  const bootL = new THREE.Mesh(bootGeo, goldMat);
+  bootL.position.set(0.06, 0.14, 0.38);
+  const bootR = bootL.clone();
+  bootR.position.z = -0.38;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.1, 1.5), darkMat);
+  body.position.y = 2.0;
   body.castShadow = true;
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.9, 1.62), goldMat);
-  chest.position.y = 2.25;
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.92, 1.64), goldMat);
+  chest.position.y = 2.3;
   const pauldronL = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), goldMat);
-  pauldronL.position.set(0, 2.9, 1.05);
+  pauldronL.position.set(0, 2.95, 1.05);
   const pauldronR = pauldronL.clone();
   pauldronR.position.z = -1.05;
   const helm = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.0, 1.05), goldMat);
-  helm.position.y = 3.4;
+  helm.position.y = 3.45;
   const crown = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.85, 5), goldMat);
-  crown.position.y = 4.2;
-  const eye1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.24), eyeMat);
-  eye1.position.set(0.5, 3.42, 0.25);
+  crown.position.y = 4.25;
+  const eye1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.24), eyeMat);
+  eye1.position.set(0.5, 3.48, 0.25);
   const eye2 = eye1.clone();
   eye2.position.z = -0.25;
   const greatsword = new THREE.Group();
-  greatsword.position.set(0.6, 2.1, 1.15);
+  greatsword.position.set(0.6, 2.15, 1.15);
   const swordBlade = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.2, 0.14), new THREE.MeshStandardMaterial({
-    color: 0xffc857, emissive: 0xff6b35, emissiveIntensity: 0.65, metalness: 0.9, roughness: 0.2,
+    color: 0xffd166, emissive: 0xff7b29, emissiveIntensity: 0.72, metalness: 0.85, roughness: 0.18,
   }));
   swordBlade.position.y = 1.4;
   greatsword.add(swordBlade);
-  g.add(body, chest, pauldronL, pauldronR, helm, crown, eye1, eye2, greatsword);
+  g.add(legL, legR, bootL, bootR, body, chest, pauldronL, pauldronR, helm, crown, eye1, eye2, greatsword);
   g.userData = { weapon: greatsword, pauldronL, pauldronR, flashMats: [goldMat, darkMat] };
   return g;
 }
